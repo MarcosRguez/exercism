@@ -1,0 +1,24 @@
+.globl binary_convert
+.text
+
+# $a0 - input
+get_lenght:
+	li $t0,0 # iterador / tamaño
+	get_lenght_bucle:
+		# condición
+			add $t1,$a0,$t0
+			lbu $t1,0($t1)
+			beq $t1,$zero,get_lenght_bucle_fin
+		# repetir
+			addi $t0,$t0,1
+			b get_lenght_bucle
+	get_lenght_bucle_fin:
+	move $v0,$t0
+	jr $ra
+
+# $a0 - input
+binary_convert:
+	jal get_lenght
+	move $t0,$v0
+	# fin
+	jr $ra
