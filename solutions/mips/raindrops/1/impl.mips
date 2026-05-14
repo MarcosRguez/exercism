@@ -1,0 +1,14 @@
+.globl raindrops
+.text
+
+# $a0 - input
+raindrops:
+	move $fp,$sp
+	# volcar
+		addi $sp,$sp,-4
+		sw $ra,0($sp)
+	# cuerpo
+	# devolcar
+		lw $ra,0($sp)
+	move $sp,$fp
+	jr $ra
