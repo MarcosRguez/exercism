@@ -1,0 +1,59 @@
+.globl is_isogram
+
+.data
+
+arr: .space 26
+
+.text
+
+# $a0 - addr str
+is_isogram:
+	move $fp,$sp
+	#volcar
+		addi $sp,$sp,-16
+		sw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+		sw $s2,12($sp)
+	#cuerpo
+		li $s1,1
+		li $s0,0
+		bucle:
+			#condición
+				add $t0,$a0,$s0
+				lbu $t0,0($t0) # $t0 - letra
+				beq $t0,$zero,bucle_
+			#cuerpo
+				blt $t0,'a',no_minus
+				bgt $t0,'z',no_minus
+					minus:
+					addi $t0,$t0,-97
+					la $t1,arr
+					add $t2,$t0,$t1 # index
+					lbu $t0,0($t2)
+					li $t1,'0'
+					beq $t0,$t1,marcar
+						li $s1,0
+						b bucle_
+					marcar:
+						li $t1,'1'
+						sb $t1,0($t2)
+						b no_mayus
+				no_minus:
+				blt $t0,'A',no_mayus
+				bgt $t0,'Z',no_mayus
+					addi $t0,$t0,32
+					b minus
+				no_mayus:
+			#repetición
+				addi $s0,$s0,1
+				b bucle
+		bucle_:
+		move $v0,$s1
+	#desvolcar
+		lw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+		sw $s2,12($sp)
+	move $sp,$fp
+	jr $ra
