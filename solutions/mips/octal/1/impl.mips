@@ -1,0 +1,87 @@
+.globl octal_convert
+.text
+
+# $a0 - input
+strlen:
+	li $t0,0 # iterador / tamaño
+	strlen_bucle:
+		# condición
+			add $t1,$a0,$t0
+			lbu $t1,0($t1)
+			beq $t1,$zero,strlen_bucle_
+		# repetir
+			addi $t0,$t0,1
+			b strlen_bucle
+	strlen_bucle_:
+	move $v0,$t0
+	jr $ra
+
+# $a0 - base
+# $a1 - potencia
+potencia:
+	move $fp,$sp
+	addi $sp,$sp,-8
+		sw $t0,0($sp)
+		sw $t1,4($sp)
+	#
+		li $t0,1
+		bnez $a1,potencia_ex
+			li $t0,1
+			b potencia_ex_fin
+		potencia_ex:
+			beqz $a1,potencia_ex_fin
+			#
+			mul $t0,$t0,$a0
+			#
+			addi $a1,$a1,-1
+			b potencia_ex
+		potencia_ex_fin:
+		move $v0,$t0
+	#
+		lw $t0,0($sp)
+		lw $t1,4($sp)
+	move $sp,$fp
+	jr $ra
+
+# $a0 - input
+octal_convert:
+	move $fp,$sp
+	# volcar registros
+		addi $sp,$sp,-12
+		sw $ra,0($sp)
+		sw $s0,4,($sp)
+		sw $s1,8,($sp)
+	# cuerpo
+		li $s0,0 # resultado
+		jal strlen
+		move $s1,$v0 # strlen
+		move $t0,$v0
+		addi $t0,$t0,-1 # iterador
+		octal_convert_for:
+			# condición
+				bltz $t0,octal_convert_for_
+			# cuerpo
+				add $t1,$a0,$t0
+				lbu $t1,0($t1) # char
+				addi $t1,$t1,-48 # dígito
+				sub $a1,$s1,$t0
+				addi $a1,$a1,-1
+					addi $sp,$sp,-4
+					sw $a0,0($sp)
+				li $a0,8
+				jal potencia
+					lw $a0,0($sp)
+					addi $sp,$sp,4
+				mul $t1,$t1,$v0
+				add $s0,$s0,$t1
+			# repetir
+				addi $t0,$t0,-1
+				b octal_convert_for
+		octal_convert_for_:
+		move $v0,$s0
+	# desvolcar registros
+		lw $ra,0($sp)
+		lw $s0,4($sp)
+		lw $s1,8($sp)
+	move $sp,$fp
+	jr $ra

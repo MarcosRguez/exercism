@@ -1,0 +1,67 @@
+.globl atbash_cipher
+.text
+
+# $a0 - input
+strlen:
+	li $t0,0 # iterador / tamaño
+	strlen_bucle:
+		# condición
+			add $t1,$a0,$t0
+			lbu $t1,0($t1)
+			beq $t1,$zero,strlen_bucle_
+		# repetir
+			addi $t0,$t0,1
+			b strlen_bucle
+	strlen_bucle_:
+	move $v0,$t0
+	jr $ra
+
+# $a0 - input str
+# $a1 - output str
+atbash_cipher:
+	move $fp,$sp
+	# volcar
+		addi $sp,$sp,-20
+		sw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+		sw $s2,12($sp)
+	# cuerpo
+		jal strlen
+		move $s1,$v0 # input lenght
+		li $s0,0 # iterador
+		bucle:
+			# condición
+				beq $s0,$s1,bucle_
+			# cuerpo
+				# load char
+					add $t0,$a1,$s0
+					lbu $s2,0($t0)
+				blt $s2,'A',mayus_n
+				bgt $s2,'Z',mayus_n
+					addi $s2,$s2,-65
+					mul $t0,$s2,-1
+					addi $s2,$t0,25
+					addi $s2,$s2,65
+					addi $s2,$s2,32
+				mayus_n:
+				blt $s2,'a',minus_n
+				bgt $s2,'z',minus_n
+					addi $s2,$s2,-97
+					mul $t0,$s2,-1
+					addi $s2,$t0,25
+					addi $s2,$s2,97
+				minus_n:
+				add $t0,$a1,$s0
+				sb $s2,0($t0)
+			# repetir
+				addi $s0,$s0,1
+				b bucle
+		bucle_:
+	# desvolcar
+		lw $ra,0($sp)
+		lw $s0,4($sp)
+		lw $s1,8($sp)
+		lw $s2,12($sp)
+	move $sp,$fp
+	jr $ra

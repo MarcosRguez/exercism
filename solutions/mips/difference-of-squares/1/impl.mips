@@ -1,0 +1,81 @@
+.globl difference_of_squares
+
+.text
+
+# $a0 : número
+# $v0 : return
+cuadrado_de_suma:
+	#guardar marco de pila
+		move $fp,$sp
+	#guardar registros
+		addi $sp,$sp,-4
+		sw $s0,0($sp)
+	#cuerpo
+		li $s0,0 			# suma acumulada
+		move $t0,$a0	# mover argumento
+		cuadrado_de_suma_bucle:
+			#condición
+				beqz $t0,cuadrado_de_suma_fin
+			#cuerpo
+				add $s0,$s0,$t0
+			#salto
+				addi $t0,-1
+				b cuadrado_de_suma_bucle
+		cuadrado_de_suma_fin:
+		mul $v0,$s0,$s0
+	#restaurar registros
+		lw $s0,0($sp)
+		move $sp,$fp
+	#devolvemos el control
+		jr $ra
+
+# $a0 : número
+# $v0 : return
+suma_de_cuadrados:
+	#guardar marco de pila
+		move $fp,$sp
+	#guardar registros
+		addi $sp,$sp,-4
+		sw $s0,0($sp)
+	#cuerpo
+		li $s0,0 			# suma acumulada
+		move $t0,$a0	# mover argumento
+		suma_de_cuadrados_bucle:
+			#condición
+				beqz $t0,suma_de_cuadrados_fin
+			#cuerpo
+				mul $t1,$t0,$t0
+				add $s0,$s0,$t1
+			#salto
+				addi $t0,-1
+				b suma_de_cuadrados_bucle
+		suma_de_cuadrados_fin:
+		move $v0,$s0
+	#restaurar registros
+		lw $s0,0($sp)
+		move $sp,$fp
+	#devolvemos el control
+		jr $ra
+
+# $a0 : número
+difference_of_squares:
+	#guardar marco de pila
+		move $fp,$sp
+	#guardar registros
+		addi $sp,$sp,-12
+		sw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+	#cuerpo
+		jal suma_de_cuadrados
+		move $s0,$v0
+		jal cuadrado_de_suma
+		move $s1,$v0
+		sub $v0,$s1,$s0
+	#restaurar registros
+		lw $ra,0($sp)
+		lw $s0,4($sp)
+		lw $s1,8($sp)
+		move $sp,$fp
+	#devolvemos el control
+		jr $ra

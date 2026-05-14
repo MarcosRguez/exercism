@@ -1,0 +1,33 @@
+.globl triangle
+.text
+
+# $a0 - lado
+# $a1 - lado
+# $a2 - lado
+triangle:
+	# desigualdad triangular
+		add $t0,$a1,$a2
+		bge $a0,$t0,equilateralidad
+		add $t0,$a0,$a2
+		bge $a1,$t0,equilateralidad
+		add $t0,$a0,$a1
+		bge $a2,$t0,equilateralidad
+			li $v0,3
+			b triangle_return
+	equilateralidad:
+		bne $a0,$a1,isoceles
+		bne $a1,$a2,isoceles
+			li $v0,2
+			b triangle_return
+	isoceles:
+		beq $a0,$a2,es_isosceles
+		beq $a0,$a1,es_isosceles
+		beq $a1,$a2,es_isosceles
+		# escaleno
+			li $v0,0
+			b triangle_return	
+		es_isosceles:
+			li $v0,1
+			b triangle_return
+	triangle_return:
+	jr $ra

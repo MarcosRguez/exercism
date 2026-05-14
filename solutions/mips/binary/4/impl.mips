@@ -1,0 +1,91 @@
+.globl binary_convert
+.text
+
+# $a0 - input
+get_lenght:
+	li $t0,0 # iterador / tamaño
+	get_lenght_bucle:
+		# condición
+			add $t1,$a0,$t0
+			lbu $t1,0($t1)
+			beq $t1,$zero,get_lenght_bucle_fin
+		# repetir
+			addi $t0,$t0,1
+			b get_lenght_bucle
+	get_lenght_bucle_fin:
+	move $v0,$t0
+	jr $ra
+
+# $a0 - base
+# $a1 - potencia
+potencia:
+	move $fp,$sp
+	addi $sp,$sp,-8
+		sw $t0,0($sp)
+		sw $t1,4($sp)
+	#
+		li $t0,1
+		bnez $a1,potencia_ex
+			li $t0,1
+			b potencia_ex_fin
+		potencia_ex:
+			beqz $a1,potencia_ex_fin
+			#
+			mul $t0,$t0,$a0
+			#
+			addi $a1,-1
+			b potencia_ex
+		potencia_ex_fin:
+		move $v0,$t0
+	#
+		lw $t0,0($sp)
+		lw $t1,4($sp)
+	move $sp,$fp
+	jr $ra
+
+# $a0 - input
+binary_convert:
+	move $fp,$sp
+	# volcar
+		addi $sp,$sp,-12
+		sw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+	#
+	jal get_lenght
+	move $s0,$v0
+	move $t0,$s0
+	li $t1,0 # decimal
+	bucle:
+		#	condición
+			beqz $t0,bucle_fin
+		#	cuerpo
+			# dígito
+				sub $t2,$s0,$t0
+				add $t2,$t2,$a0
+				lbu $t2,0($t2)
+				addi $t2,$t2,-48
+			# potencia
+				addi $sp,$sp,-4
+				sw $a0,0($sp)
+				li $a0,2
+				move $a1,$t0
+				addi $a1,-1
+				jal potencia
+				move $t4,$v0
+				lw $a0,0($sp)
+				addi $sp,$sp,4
+			# sumar decimal
+				mul $t3,$t2,$t4
+				add $t1,$t1,$t3
+		# revuelta
+			addi $t0,$t0,-1
+			b bucle
+	bucle_fin:
+	move $v0,$t1
+	# desvolcar
+		lw $ra,0($sp)
+		lw $s0,4($sp)
+		lw $s1,8($sp)
+		move $sp,$fp
+	jr $ra

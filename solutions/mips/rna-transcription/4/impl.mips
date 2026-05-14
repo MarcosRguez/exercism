@@ -1,0 +1,86 @@
+.data
+
+output: .asciiz ""
+
+.globl transcribe_rna
+.text
+
+# $a0 - input
+strlen:
+	li $t0,0 # iterador / tamaño
+	strlen_bucle:
+		# condición
+			add $t1,$a0,$t0
+			lbu $t1,0($t1)
+			beq $t1,$zero,strlen_bucle_fin
+		# repetir
+			addi $t0,$t0,1
+			b strlen_bucle
+	strlen_bucle_fin:
+	move $v0,$t0
+	jr $ra
+
+# $a0 - address of str
+transcribe_rna:
+	#volcar registros
+		move $fp,$sp
+		addi $sp,$sp,-4
+		sw $ra,0($sp)
+	# cuerpo
+		# alucatar memoria pal resultado
+			# jal strlen
+			# addi $v0,$v0,1
+			# 	addi $sp,$sp,-4
+			# 	sw $a0,0($sp)
+			# move $a0,$v0
+			# li $v0,9
+			# syscall
+			# 	lw $a0,0($sp)
+			# 	addi $sp,$sp,4
+			# move $s0,$v0 # addr del resultado
+			la $a1,output
+		# gettín redi
+			li $t0,0 # iterador
+			jal strlen
+			move $t1,$v0
+		transcribe_rna_while:
+			# condición
+				beq $t0,$t1,transcribe_rna_while_fin
+			# cuerpo
+				add $t2,$a0,$t0
+				lbu $t2,0($t2)
+				transcribe_rna_sw:
+					beq $t2,'G',case_G
+					beq $t2,'C',case_C
+					beq $t2,'T',case_T
+					beq $t2,'A',case_A
+					case_G:
+						li $t2,'C'
+						add $t3,$a1,$t0
+						sb $t2,0($t3)
+						b transcribe_rna_sw_fin
+					case_C:
+						li $t2,'G'
+						add $t3,$a1,$t0
+						sb $t2,0($t3)
+						b transcribe_rna_sw_fin
+					case_T:
+						li $t2,'A'
+						add $t3,$a1,$t0
+						sb $t2,0($t3)
+						b transcribe_rna_sw_fin
+					case_A:
+						li $t2,'U'
+						add $t3,$a1,$t0
+						sb $t2,0($t3)
+						b transcribe_rna_sw_fin
+				transcribe_rna_sw_fin:
+			# revuelta
+				addi $t0,$t0,1
+				b transcribe_rna
+		transcribe_rna_while_fin:
+		move $v1,$a1
+	# desvolcar registros
+		lw $ra,0($sp)
+		move $sp,$fp
+	jr $ra
