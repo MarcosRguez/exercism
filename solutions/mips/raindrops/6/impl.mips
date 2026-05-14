@@ -1,0 +1,134 @@
+.globl raindrops
+
+.data
+
+prefix: .ascii "Pl"
+sufix: .ascii "ng"
+
+.text
+
+# $a0 - número
+itoa:
+	move $t0,$a0
+	li $a0,2
+	li $v0,9
+	syscall
+	move $t1,$v0 # resultado
+	li $t4,0
+	itoa_bucle:
+		#condición
+			beqz $a0,itoa_bucle_
+		#cuerpo
+			li $t3,10
+			divu $t2,$t0,$t3
+			mflo $t3
+			addi $t3,$t3,48
+			add $t2,$t1,$t4
+			sb $t3,0($t2)
+		# repeticion
+			addi $t4,$t4,1
+			b itoa_bucle
+	itoa_bucle_:
+	# reverse
+		lbu $t0,0($t1)
+		lbu $t2,1($t1)
+		sb $t2,0($t1)
+		sb $t0,1($t1)
+	jr $ra
+
+# $a0 - input
+raindrops:
+	move $fp,$sp
+	# volcar
+		addi $sp,$sp,-20
+		sw $ra,0($sp)
+		sw $s0,4($sp)
+		sw $s1,8($sp)
+		sw $s2,12($sp)
+		sw $s3,16($sp)
+	# cuerpo
+		move $s0,$a0 # input
+		li $a0,16
+		li $v0,9
+		syscall
+		move $s1,$v0 # resultado
+		li $s2,0 # puntero str
+		li $s3,0 # factor
+		# carajo
+		li $t0,3
+		divu $t0,$s0,$t0
+		mfhi $t0
+		bnez $t0,ntres
+			li $s3,1
+			la $t0,prefix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,0($s1)
+			sb $t2,1($s1)
+			li $t0,'i'
+			sb $t0,2($s1)
+			la $t0,sufix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,3($s1)
+			sb $t2,4($s1)
+			li $s2,5
+		ntres:
+		li $t0,5
+		divu $t0,$s0,$t0
+		mfhi $t0
+		bnez $t0,ncinc
+			li $s3,1
+			add $t3,$s1,$s2
+			la $t0,prefix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,0($t3)
+			sb $t2,1($t3)
+			li $t0,'a'
+			sb $t0,2($s1)
+			la $t0,sufix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,3($t3)
+			sb $t2,4($t3)
+			addi $s2,$s2,5
+		ncinc:
+		li $t0,7
+		divu $t0,$s0,$t0
+		mfhi $t0
+		bnez $t0,nsiet
+			li $s3,1
+			add $t3,$s1,$s2
+			la $t0,prefix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,0($t3)
+			sb $t2,1($t3)
+			li $t0,'o'
+			sb $t0,2($s1)
+			la $t0,sufix
+			lbu $t1,0($t0)
+			lbu $t2,1($t0)
+			sb $t1,3($t3)
+			sb $t2,4($t3)
+			addi $s2,$s2,5
+		nsiet:
+		beqz $s3,factor
+			add $t0,$s1,$s2
+			sb $zero,0($t0)
+			move $v0,$s1
+			b fin
+		factor:
+		# itoa
+		move $a0,$s0
+		jal itoa
+		fin:
+	# devolcar
+		lw $ra,0($sp)
+		lw $s0,4($sp)
+		lw $s1,8($sp)
+		lw $s2,12($sp)
+		lw $s3,16($sp)
+	move $sp,$fp
+	jr $ra
