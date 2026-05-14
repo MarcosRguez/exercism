@@ -1,0 +1,32 @@
+.globl atbash_cipher
+atbash_cipher:
+  addi $t7, $0, 5
+  add  $t2, $0, $a1
+  add  $t0, $0, $0
+  addi $t6, $0, 122
+begin:
+  lb   $t1, 0($a0)
+  beq  $t1, $0, exit
+  addi $a0, $a0, 1
+  addi $t1, $t1, -97
+  slt  $t3, $t1, $0
+  beq  $t3, $0, write
+  addi $t1, $t1, 32
+  slt  $t3, $t1, $0
+  bne  $t3, $0, begin
+  slti $t3, $t1, 26
+  beq  $t3, $0, begin
+write:
+  bne  $t0, $t7, letter
+  addi $t0, $0, 32
+  sb   $t0, 0($t2)
+  addi $t2, $t2, 1
+  add  $t0, $0, $0
+letter:
+  sub  $t1, $t6, $t1
+  sb   $t1, 0($t2)
+  addi $t2, $t2, 1
+  addi $t0, $t0, 1
+  j begin
+exit:
+  jr $ra
