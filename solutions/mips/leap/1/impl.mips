@@ -1,0 +1,9 @@
+.data
+	msg: .asciiz "Año: "
+
+.text
+
+main:
+	li $v0,4
+	la $t0,msg
+	syscall
