@@ -1,0 +1,15 @@
+.globl atbash_cipher
+.text
+
+# $a0 - input str
+# $a1 - output str
+atbash_cipher:
+	move $fp,$sp
+	# volcar
+		addi $sp,$sp,-20
+		sw $ra,0($sp)
+	# cuerpo
+		# a la mierda, lo compilo
+	# desvolcar
+		lw $ra,0($sp)
+	move $sp,$fp
